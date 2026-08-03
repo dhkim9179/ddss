@@ -1,0 +1,15 @@
+# roblox.yml은 `selene generate-roblox-std`로 생성되며 커밋하지 않는다.
+# testez.yml은 TestEZ 전역(describe/it/expect)을 추가로 정의한다.
+std = "roblox+testez"
+
+exclude = ["Packages/**", "DevPackages/**", "ServerPackages/**"]
+
+[lints]
+# Roblox에서 그림자 변수는 흔한 관용이라 경고 수준을 낮춘다.
+shadowing = "warn"
+# 미사용 변수는 실수인 경우가 많으므로 에러로 취급한다.
+unused_variable = "deny"
+# 전역 변수 정의 금지 — 모듈 스코프를 강제한다.
+global_usage = "deny"
+# 빈 if 블록 등 명백한 실수.
+empty_if = "deny"

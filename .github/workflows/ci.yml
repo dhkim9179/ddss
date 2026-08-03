@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    name: 포맷 · 린트 · 타입 체크 · 빌드
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rokit 설치
+        run: |
+          ROKIT_VERSION=$(curl -sSf https://api.github.com/repos/rojo-rbx/rokit/releases/latest | jq -r .tag_name | tr -d v)
+          curl -sSfL "https://github.com/rojo-rbx/rokit/releases/download/v${ROKIT_VERSION}/rokit-${ROKIT_VERSION}-linux-x86_64.zip" -o rokit.zip
+          unzip -q rokit.zip
+          ./rokit self-install
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+
+      - name: 툴체인 캐시
+        uses: actions/cache@v4
+        with:
+          path: ~/.rokit
+          key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml') }}
+
+      - name: 툴체인 설치
+        run: rokit install --no-trust-check
+
+      - name: 프로젝트 셋업
+        run: lune run setup
+
+      - name: 검증
+        run: lune run check
+
+      - name: 빌드 산출물 업로드
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: place-file
+          path: build/check.rbxl
+          retention-days: 7
